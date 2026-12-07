@@ -1,8 +1,9 @@
 import React, { useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ArrowRight, ArrowLeft, MessageCircle, Truck } from 'lucide-react';
+import { ArrowRight, ArrowLeft, ArrowUpRight, MessageCircle, Truck } from 'lucide-react';
 import { catalogueCategories, delivery, whatsappUrl } from './catalog';
 import './styles.css';
+import './home.css';
 
 const bakeryName = 'MJ CAKES';
 
@@ -23,26 +24,34 @@ function Header({ category }) {
 }
 
 function Hero() {
-  return <section className="hero" id="home">
-    <div className="hero-copy">
-      <h1>Cakes made for the moments <em>worth celebrating.</em></h1>
-      <span className="hero-rule" aria-hidden="true" />
-      <p>Elegant homemade cakes for birthdays, gatherings, and life’s special occasions.</p>
+  return <section className="home-hero" aria-labelledby="home-title">
+    <div className="home-hero-copy">
+      <h1 id="home-title">The good <em>part.</em></h1>
+      <p>Homemade cakes for birthdays, weddings, and celebrations in Kinniya.</p>
+      <div className="home-actions">
+        <a className="button" href="#shop-categories">Explore the menu <ArrowRight size={18} aria-hidden="true" /></a>
+        <a className="button home-button-outline" href={whatsappUrl}><MessageCircle size={18} aria-hidden="true" /> Order by WhatsApp</a>
+      </div>
       <p className="delivery-note"><Truck size={20} aria-hidden="true" /> {delivery}</p>
-      <a className="button" href="#shop-categories">Browse the menu <ArrowRight size={19} aria-hidden="true" /></a>
     </div>
-    <div className="hero-media"><img className="hero-image" src="/images/hero-cake.png" alt="Strawberry cream celebration cake" /></div>
+    <picture className="home-hero-photo">
+      <source media="(max-width: 760px)" srcSet="/images/home/studio-cherry-mobile.webp" width="640" height="640" />
+      <img src="/images/home/studio-cherry.webp" width="1536" height="1024" fetchPriority="high"
+        alt="Studio illustration of an ivory buttercream cake topped with cherries" />
+    </picture>
   </section>;
 }
 
 function ShopCategories() {
-  return <section className="section shop-categories" id="shop-categories" aria-labelledby="shop-categories-title">
-    <h2 id="shop-categories-title">Shop by category</h2>
-    <nav className="shop-category-links" aria-label="Shop by category">
-      {catalogueCategories.map(({ path, name }) =>
-        <a key={path} href={path}>{name}<ArrowRight size={19} aria-hidden="true" /></a>
-      )}
-    </nav>
+  return <section className="home-menu" id="shop-categories" aria-labelledby="shop-categories-title">
+    <div className="section home-menu-inner">
+      <h2 id="shop-categories-title">The menu.</h2>
+      <nav className="home-menu-links" aria-label="Shop by category">
+        {catalogueCategories.map(({ path, name }) =>
+          <a key={path} href={path}>{name}<ArrowUpRight size={28} aria-hidden="true" /></a>
+        )}
+      </nav>
+    </div>
   </section>;
 }
 
@@ -149,15 +158,28 @@ function CataloguePage({ category }) {
   return <><Header category={category} /><main><CatalogueGallery category={category} /></main><footer><span>{bakeryName}</span><span>{delivery}</span></footer></>;
 }
 
-function AboutContact() {
-  return <section className="closing section" id="about">
-    <div className="story-image"><img src="/images/fruit-cake.png" alt="A slice of fruit cake served on a plate" loading="lazy" /></div>
-    <div className="about"><h2>Made by hand.<br/><em>Made to be remembered.</em></h2><p>Add your mom’s story here later—how she started baking, what she specialises in, and what makes every cake personal.</p></div>
-    <div className="contact" id="contact"><a className="button button-dark" href={whatsappUrl}><MessageCircle size={20} aria-hidden="true" />Order by WhatsApp</a></div>
+function CustomOrders() {
+  return <section className="section home-custom" id="contact" aria-labelledby="custom-orders-title">
+    <figure className="home-custom-photo">
+      <img src="/images/home/studio-floral.webp" width="880" height="880" loading="lazy" decoding="async"
+        alt="Studio illustration of a two-tier ivory cake with soft pink sugar flowers" />
+      <figcaption>Design inspiration</figcaption>
+    </figure>
+    <div className="home-custom-copy">
+      <h2 id="custom-orders-title">A cake of <em>your own.</em></h2>
+      <p>Send us your idea or a reference photo on WhatsApp. Tell us the occasion, cake size, and name you’d like to add.</p>
+      <a className="home-custom-link" href={whatsappUrl}><MessageCircle size={22} aria-hidden="true" /> Send your cake idea <ArrowUpRight size={18} aria-hidden="true" /></a>
+    </div>
   </section>;
 }
 
-function HomePage() { return <><Header /><main><Hero /><ShopCategories /><AboutContact /></main><footer><span>{bakeryName}</span><span>{delivery}</span></footer></>; }
+function HomePage() {
+  return <div className="home-page">
+    <Header />
+    <main><Hero /><ShopCategories /><CustomOrders /></main>
+    <footer><span>{bakeryName}</span><span>{delivery}</span></footer>
+  </div>;
+}
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '');
   const category = catalogueCategories.find((entry) => entry.path === path);
