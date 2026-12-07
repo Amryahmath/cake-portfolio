@@ -1,12 +1,17 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowRight, ArrowLeft, MessageCircle, Truck } from 'lucide-react';
 import { catalogueCategories, delivery, whatsappUrl } from './catalog';
 import './styles.css';
 
+const bakeryName = 'MJ CAKES';
+
 function Header({ category }) {
   return <header className="site-header">
-    <a className="brand" href="/" aria-label="Your Bakery home">Your Bakery</a>
+    <a className="brand" href="/" aria-label={`${bakeryName} home`}>
+      <img className="brand-mark" src="/images/mj-cakes-mark.svg" alt="" width="44" height="44" />
+      <span>{bakeryName}</span>
+    </a>
     <nav className="nav" aria-label="Main navigation">
       <a href="/" aria-current={!category ? 'page' : undefined}>Home</a>
       {catalogueCategories.map(({ path, name }) =>
@@ -41,14 +46,18 @@ function ShopCategories() {
   </section>;
 }
 
+function CatalogueImage({ path }) {
+  return <div className="category-image">
+    <img data-src={`${import.meta.env.BASE_URL}images/${path}`} alt="" decoding="async" />
+  </div>;
+}
+
 function CustomCakeCard({ price }) {
   const message = `Hi! I'd like to share a design idea for a ${price} cake in the size shown in your catalogue.`;
   const orderUrl = `${whatsappUrl}?text=${encodeURIComponent(message)}`;
 
   return <figure className="category-photo">
-    <div className="category-image">
-      <img src={`${import.meta.env.BASE_URL}images/custom-cake-design.webp`} alt="" loading="lazy" />
-    </div>
+    <CatalogueImage path="custom-cake-design.webp" />
     <figcaption>
       <strong>Your design, same cake size</strong><br />
       Send us your design idea or a reference photo on WhatsApp. We can make it in the cake size shown here for {price}.
@@ -82,7 +91,32 @@ function CakeMeasurements({ size }) {
 
 function CatalogueGallery({ category }) {
   const { name, options } = category;
-  return <section className="gallery section catalogue-page" id={category.path.slice(1)}>
+  const galleryRef = useRef(null);
+
+  useEffect(() => {
+    const images = galleryRef.current.querySelectorAll('img[data-src]:not([src])');
+
+    if (typeof IntersectionObserver === 'undefined') {
+      images.forEach((image) => {
+        image.loading = 'lazy';
+        image.src = image.dataset.src;
+      });
+      return;
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, intersectionRatio } of entries) {
+        if (intersectionRatio <= 0) continue;
+        target.src = target.dataset.src;
+        observer.unobserve(target);
+      }
+    }, { threshold: [0, 0.001] });
+
+    images.forEach((image) => observer.observe(image));
+    return () => observer.disconnect();
+  }, [category]);
+
+  return <section ref={galleryRef} className="gallery section catalogue-page" id={category.path.slice(1)}>
     <a className="back-link" href="/"><ArrowLeft size={17} aria-hidden="true" /> Back to home</a>
     <div className="section-heading"><h1>{name}</h1><span className="title-ornament" aria-hidden="true" />
       {options.length === 0 && <a className="button" href={whatsappUrl}>Ask about {name} on WhatsApp</a>}
@@ -102,7 +136,7 @@ function CatalogueGallery({ category }) {
       </header>
       <div className="cake-grid category-gallery">
         {cake.photos.map(([image, caption]) => <figure className="category-photo" key={image}>
-          <div className="category-image"><img src={`${import.meta.env.BASE_URL}images/${cake.imageFolder}/${image}.webp`} alt="" loading="lazy" /></div>
+          <CatalogueImage path={`${cake.imageFolder}/${image}.webp`} />
           <figcaption>{caption}</figcaption>
         </figure>)}
         {category.path === '/cakes' && <CustomCakeCard price={cake.price} />}
@@ -112,7 +146,7 @@ function CatalogueGallery({ category }) {
 }
 
 function CataloguePage({ category }) {
-  return <><Header category={category} /><main><CatalogueGallery category={category} /></main><footer><span>Your Bakery</span><span>{delivery}</span></footer></>;
+  return <><Header category={category} /><main><CatalogueGallery category={category} /></main><footer><span>{bakeryName}</span><span>{delivery}</span></footer></>;
 }
 
 function AboutContact() {
@@ -123,7 +157,7 @@ function AboutContact() {
   </section>;
 }
 
-function HomePage() { return <><Header /><main><Hero /><ShopCategories /><AboutContact /></main><footer><span>Your Bakery</span><span>{delivery}</span></footer></>; }
+function HomePage() { return <><Header /><main><Hero /><ShopCategories /><AboutContact /></main><footer><span>{bakeryName}</span><span>{delivery}</span></footer></>; }
 function App() {
   const path = window.location.pathname.replace(/\/+$/, '');
   const category = catalogueCategories.find((entry) => entry.path === path);
